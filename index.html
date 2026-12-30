@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<!-- The page the web build is played on, and what it shows while the game loads (export_presets.cfg: html/custom_html_shell).
+     Godot fills in the words that start with a dollar sign as it exports. The picture is assets/ui/boot_splash.png, made by
+     tools/art/ink/boot_pictures.py: the game itself shows it for a moment after this page, at the same place and size, so everything
+     here is measured in its pixels (var(--u) = one of them). The font and licenses.txt are laid beside the page by
+     addons/web_build/page_files.gd. The keys are checked against the game's own by tests/test_web_build.gd. -->
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Project Velvet</title>
+		<style>
+@font-face {
+	font-family: 'Fell';
+	src: url('loading_font.ttf') format('truetype');
+	font-display: swap;
+}
+
+:root {
+	--u: min(calc(100vw / 1920), calc(100vh / 1080));
+	--night: #09080b;
+	--bone: #f2e6cc;
+	--soft: #a89f8d;
+	--red: #cc211f;
+}
+
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: var(--bone);
+	background-color: var(--night);
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status {
+	position: absolute;
+	inset: 0;
+	background-color: var(--night);
+	font-family: 'Fell', Georgia, 'Times New Roman', serif;
+	font-size: max(calc(29 * var(--u)), 13px);
+	line-height: 1.35;
+	text-align: center;
+}
+
+#status-splash {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+/* Everything under the lettering: starts at the picture's line 806, whatever the window's shape. */
+#below {
+	position: absolute;
+	top: calc(50% + 266 * var(--u));
+	left: 0;
+	right: 0;
+	padding: 0 1rem;
+}
+
+#bar {
+	position: relative;
+	width: calc(860 * var(--u));
+	height: max(calc(3 * var(--u)), 2px);
+	margin: 0 auto;
+	background-color: rgba(242, 230, 204, 0.22);
+}
+
+#fill {
+	position: relative;
+	width: 0;
+	height: 100%;
+	background-color: var(--bone);
+	transition: width 0.25s linear;
+}
+
+/* The red diamond of the title's rule rides on the end of the line. */
+#fill::after {
+	content: '';
+	position: absolute;
+	right: 0;
+	top: 50%;
+	width: max(calc(13 * var(--u)), 7px);
+	height: max(calc(13 * var(--u)), 7px);
+	background-color: var(--red);
+	transform: translate(50%, -50%) rotate(45deg);
+}
+
+#progress-text {
+	margin: calc(14 * var(--u)) 0 0;
+	color: var(--soft);
+	font-variant-numeric: tabular-nums;
+}
+
+#keys {
+	margin: calc(24 * var(--u)) 0 0;
+}
+
+#keys span {
+	display: inline-block;
+	margin: 0 0.6em;
+	white-space: nowrap;
+}
+
+kbd {
+	display: inline-block;
+	min-width: 0.9em;
+	margin-left: 0.15em;
+	padding: 0 0.32em;
+	border: 1px solid var(--soft);
+	border-bottom-width: 3px;
+	border-radius: 4px;
+	font: inherit;
+	font-size: 0.86em;
+	line-height: 1.25;
+}
+
+#hint {
+	margin: calc(14 * var(--u)) 0 0;
+	color: var(--soft);
+}
+
+#touch, #notice {
+	display: none;
+}
+
+#licenses {
+	position: absolute;
+	right: 1.2em;
+	bottom: 0.8em;
+	color: var(--soft);
+	font-size: max(calc(21 * var(--u)), 11px);
+}
+
+@media (hover: none) and (pointer: coarse) {
+	#keys, #hint { display: none; }
+	#touch { display: block; margin: calc(24 * var(--u)) 0 0; }
+}
+
+#status.failed #loading { display: none; }
+#status.failed #notice { display: block; }
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser cannot show this game.
+		</canvas>
+
+		<div id="status">
+			<img id="status-splash" src="index.png" alt="Project Velvet">
+			<div id="below">
+				<div id="loading">
+					<div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+					<p id="progress-text">Loading<noscript>: this game needs JavaScript, which is switched off in your browser</noscript></p>
+					<p id="keys">
+						<span>Move <kbd>A</kbd> <kbd>D</kbd></span>
+						<span>Jump <kbd>Space</kbd></span>
+						<span>Attack <kbd>J</kbd></span>
+						<span>Parry <kbd>K</kbd></span>
+						<span>Dodge <kbd>L</kbd></span>
+						<span>Drink <kbd>H</kbd></span>
+						<span>Pause <kbd>Esc</kbd></span>
+					</p>
+					<p id="hint">Parry just before a blow lands: the rapier then strikes for double. A gamepad works too.</p>
+					<p id="touch">This game needs a keyboard or a gamepad. Please open it on a computer.</p>
+				</div>
+				<div id="notice" role="alert"></div>
+			</div>
+			<a id="licenses" href="licenses.txt" target="_blank" rel="noopener">Made with Godot: licenses</a>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":94824596,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const status = document.getElementById('status');
+	const bar = document.getElementById('bar');
+	const fill = document.getElementById('fill');
+	const progressText = document.getElementById('progress-text');
+	const notice = document.getElementById('notice');
+	const MEGABYTE = 1024 * 1024;
+	// The page stands still while the game starts, often before the last piece has been counted.
+	const NEARLY = 0.92;
+
+	function fail(err) {
+		console.error(err);
+		const reason = err instanceof Error ? err.message : String(err || 'unknown error');
+		notice.textContent = '';
+		for (const line of ['The game could not start.', 'Please reload the page, or try a current Chrome, Edge or Firefox on a computer.', reason]) {
+			const row = document.createElement('div');
+			row.textContent = line;
+			notice.appendChild(row);
+		}
+		status.classList.add('failed');
+	}
+
+	function showProgress(current, total) {
+		if (!(current > 0 && total > 0)) {
+			return;
+		}
+		const share = Math.min(current / total, 1);
+		fill.style.width = (share * 100) + '%';
+		bar.setAttribute('aria-valuenow', Math.round(share * 100));
+		progressText.textContent = share < NEARLY
+			? 'Loading: ' + Math.floor(current / MEGABYTE) + ' of ' + Math.round(total / MEGABYTE) + ' MB'
+			: 'Nearly there: the game starts in a moment';
+	}
+
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length !== 0) {
+		fail('Missing in this browser: ' + missing.join(', '));
+		return;
+	}
+	engine.startGame({ onProgress: showProgress }).then(() => status.remove(), fail);
+}());
+		</script>
+	</body>
+</html>
+
